@@ -1,0 +1,7 @@
+{
+  "name": "EasyDrive",
+  "icon": "icon.png",
+  "entry": "index.html",
+  "description": "Машинки бип бип",
+  "version": "1.0"
+}
