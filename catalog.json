@@ -3,9 +3,8 @@
     "id": "appcraft",
     "name": "AppCraft",
     "version": "1.0",
-    "desc": "Редактор приложений на языке shnukapp: файлы .синкассет, живой предпросмотр и экспорт в .shnuk.",
-    "type": "shnuk",
-    "src": "appcraft/appcraft.shnuk",
+    "desc": "Редактор приложений на языке shnukapp. Пишите код, смотрите превью и экспортируйте .shnuk-пакеты.",
+    "src": "appcraft/index.html",
     "icon": "appcraft/icon.png",
     "banner": "appcraft/banner.png"
   }
