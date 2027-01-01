@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;border:0;border-radius:0}
+body{font-family:"Tektur","Segoe UI",system-ui,sans-serif;background:#fff;color:#0a0a0a;min-height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.hd{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#f2f2f2;flex:none}
+.hd b{font-size:16px;font-weight:700;letter-spacing:-.02em}
+.exp{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 16px;background:#e10600;color:#fff;font-size:13px;font-weight:700;border:0;cursor:pointer;font-family:inherit;transition:border-radius .26s,transform .24s}
+.exp:active{border-radius:999px;transform:scale(.95)}
+.body{flex:1;min-height:0;display:grid;grid-template-columns:200px 1fr 1fr;overflow:hidden}
+.fpanel{display:flex;flex-direction:column;border-right:1px solid rgba(10,10,10,.1);background:#fff;overflow:hidden}
+.fpanel-h{padding:10px 12px 6px;font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(10,10,10,.4)}
+.flist{flex:1;overflow-y:auto;padding:0 6px}
+.fi{display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;background:none;border:0;font-size:13px;color:#0a0a0a;text-align:left;cursor:pointer;font-family:inherit;transition:background .18s}
+.fi:hover{background:#f2f2f2}
+.fi.on{background:rgba(225,6,0,.1);color:#e10600;font-weight:600}
+.fi span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fadd{margin:8px 10px 12px;padding:9px 12px;background:#ececec;color:rgba(10,10,10,.6);font-size:12px;font-weight:600;border:0;cursor:pointer;font-family:inherit;transition:background .2s,border-radius .24s,transform .2s}
+.fadd:active{border-radius:999px;transform:scale(.96)}
+.epanel{display:flex;flex-direction:column;overflow:hidden;border-right:1px solid rgba(10,10,10,.1)}
+.epanel-h{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:#ececec;flex:none}
+.fname{font-size:12px;font-weight:600;color:rgba(10,10,10,.6);font-family:"Consolas",monospace}
+.fdel{width:28px;height:28px;display:grid;place-items:center;background:none;border:0;color:rgba(10,10,10,.4);cursor:pointer;font-size:16px;transition:color .2s}
+.fdel:hover{color:#e10600}
+.code{flex:1;width:100%;resize:none;border:0;background:#fff;color:#0a0a0a;padding:14px;font-family:"Consolas","Courier New",monospace;font-size:13px;line-height:1.65;tab-size:2;outline:none;overflow:auto}
+.ppanel{display:flex;flex-direction:column;overflow:hidden}
+.ppanel-h{padding:8px 14px;font-size:12px;font-weight:600;color:rgba(10,10,10,.6);background:#ececec;flex:none}
+.pv{flex:1;min-height:0;position:relative}
+.pv iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.bar{display:none;flex:none;align-items:center;justify-content:center;gap:4px;padding:8px 12px;background:#f2f2f2}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;background:none;border:0;color:rgba(10,10,10,.4);font-size:10px;font-weight:600;cursor:pointer;font-family:inherit}
+.tab.on{color:#e10600}
+.tab:active{border-radius:999px;background:#ececec}
+@media(max-width:700px){
+  .body{grid-template-columns:1fr;grid-template-rows:1fr}
+  .fpanel,.epanel,.ppanel{display:none}
+  .fpanel.show,.epanel.show,.ppanel.show{display:flex}
+  .bar{display:flex}
+}
+</style>
+</head>
+<body>
+<div class="hd">
+  <b>AppCraft</b>
+  <button class="exp" id="expBtn">Экспорт .shnuk</button>
+</div>
+<div class="body">
+  <div class="fpanel show" id="fp">
+    <div class="fpanel-h">Файлы проекта</div>
+    <div class="flist" id="flist"></div>
+    <button class="fadd" id="fadd">+ Новый файл</button>
+  </div>
+  <div class="epanel" id="ep">
+    <div class="epanel-h">
+      <span class="fname" id="fname"></span>
+      <button class="fdel" id="fdel" title="Удалить файл">✕</button>
+    </div>
+    <textarea class="code" id="code" spellcheck="false"></textarea>
+  </div>
+  <div class="ppanel" id="pp">
+    <div class="ppanel-h">Предпросмотр</div>
+    <div class="pv" id="pv"></div>
+  </div>
+</div>
+<div class="bar" id="bar">
+  <button class="tab on" data-tab="fp">Файлы</button>
+  <button class="tab" data-tab="ep">Код</button>
+  <button class="tab" data-tab="pp">Превью</button>
+</div>
+
+<script>
+var files=[
+  {name:'главная.синкассет',content:'# Главный файл приложения\nприложение "Моё приложение"\nцвет "#e10600"\n\nпеременная имя = ""\nпеременная счётчик = 0\n\nэкран главный\n  заголовок "Привет!"\n  текст "Добро пожаловать в моё приложение"\n  поле имя плейсхолдер "Ваше имя"\n  кнопка "Поздороваться"\n    при_нажатии\n      показать("Привет, " + имя)\n    конец\n  конец\n  кнопка "О программе"\n    при_нажатии\n      перейти инфо\n    конец\n  конец\nконец\n\nэкран инфо\n  заголовок "О программе"\n  текст "Создано в AppCraft на языке shnukapp"\n  кнопка "Назад"\n    при_нажатии\n      перейти главный\n    конец\n  конец\nконец'},
+  {name:'функции.синкассет',content:'# Дополнительные функции\nфункция удвоить(число)\n  вернуть число * 2\nконец'}
+];
+var activeFile=0;
+var flist=document.getElementById('flist');
+var code=document.getElementById('code');
+var fname=document.getElementById('fname');
+var pv=document.getElementById('pv');
+var fp=document.getElementById('fp');
+var ep=document.getElementById('ep');
+var pp=document.getElementById('pp');
+var bar=document.getElementById('bar');
+
+function paintFiles(){
+  flist.innerHTML='';
+  files.forEach(function(f,i){
+    var b=document.createElement('button');
+    b.className='fi'+(i===activeFile?' on':'');
+    b.innerHTML='<span>'+f.name+'</span>';
+    b.onclick=function(){
+      activeFile=i;
+      paintFiles();loadEditor();
+      if(window.innerWidth<=700)setTab('ep');
+    };
+    flist.appendChild(b);
+  });
+}
+function loadEditor(){
+  if(!files.length){code.value='';fname.textContent='—';return;}
+  code.value=files[activeFile].content;
+  fname.textContent=files[activeFile].name;
+}
+var codeT=0;
+code.addEventListener('input',function(){
+  files[activeFile].content=code.value;
+  clearTimeout(codeT);
+  codeT=setTimeout(refreshPreview,400);
+});
+function refreshPreview(){
+  var full=files.map(function(f){return f.content;}).join('\n');
+  pv.innerHTML='';
+  if(window.ShnukApp){
+    var frame=document.createElement('iframe');
+    frame.sandbox='allow-scripts';
+    var app=ShnukApp.parse(full);
+    var acc=app.color||'#e10600';
+    frame.srcdoc='<!doctype html><html><head><meta charset="utf-8"><style>'
+      +'*{box-sizing:border-box;margin:0;padding:0}'
+      +'body{font-family:"Tektur",sans-serif;background:#fff;color:#0a0c10;padding:14px 14px 90px;min-height:100vh}'
+      +'.snk-heading{font-size:22px;font-weight:700;margin:12px 0 8px}'
+      +'.snk-text{font-size:14px;line-height:1.6;margin:6px 0}'
+      +'.snk-input{width:100%;height:42px;border:1.5px solid rgba(128,128,128,.3);border-radius:6px;padding:0 12px;font-size:14px;font-family:inherit;background:transparent;margin:6px 0}'
+      +'.snk-btn{display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 20px;background:'+acc+';color:#fff;border:0;border-radius:6px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;margin:6px 0}'
+      +'.snk-btn:active{border-radius:999px;transform:scale(.96)}'
+      +'.snk-toggle{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:14px;cursor:pointer}'
+      +'.snk-list{margin:8px 0;padding-left:20px;font-size:14px;line-height:1.8}'
+      +'</style></head><body><div id="r"></div><script>'
+      +'var code='+JSON.stringify(full)+';'
+      +'<\/script><script>var app=parent.ShnukApp.parse(code);var rt=new parent.ShnukApp.Runtime(app,document.getElementById("r"),{notify:function(m){alert(m);}});rt.start();<\/script></body></html>';
+    pv.appendChild(frame);
+  }else{
+    pv.innerHTML='<p style="padding:20px;color:#999">Рантайм не найден</p>';
+  }
+}
+function setTab(id){
+  [fp,ep,pp].forEach(function(p){p.classList.remove('show');});
+  document.getElementById(id).classList.add('show');
+  bar.querySelectorAll('.tab').forEach(function(b){
+    b.classList.toggle('on',b.dataset.tab===id);
+  });
+  if(id==='pp')refreshPreview();
+}
+bar.querySelectorAll('.tab').forEach(function(b){
+  b.addEventListener('click',function(){setTab(b.dataset.tab);});
+});
+document.getElementById('fadd').addEventListener('click',function(){
+  var n=files.length+1;
+  files.push({name:'файл'+n+'.синкассет',content:'# Новый файл\n'});
+  activeFile=files.length-1;
+  paintFiles();loadEditor();
+});
+document.getElementById('fdel').addEventListener('click',function(){
+  if(files.length<=1)return;
+  files.splice(activeFile,1);
+  activeFile=Math.max(0,activeFile-1);
+  paintFiles();loadEditor();
+});
+document.getElementById('expBtn').addEventListener('click',function(){
+  var pkg=ShnukApp.buildPackage(files);
+  var json=JSON.stringify(pkg,null,2);
+  var blob=new Blob([json],{type:'application/x-shnuk-app'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=(pkg.name||'app').replace(/\s+/g,'-').toLowerCase()+'.shnuk';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},5000);
+});
+function layout(){
+  var wide=window.innerWidth>700;
+  if(wide){
+    fp.classList.add('show');ep.classList.add('show');pp.classList.add('show');
+    bar.style.display='none';
+  }else{
+    bar.style.display='';
+  }
+}
+window.addEventListener('resize',layout);
+layout();
+paintFiles();
+loadEditor();
+refreshPreview();
+</script>
+</body>
+</html>
